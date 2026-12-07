@@ -20,7 +20,7 @@
 
 import { getToken } from '@/utils/auth';
 import { ElNotification } from 'element-plus';
-import useNoticeStore from '@/store/modules/notice';
+import useNoticeStore, { formatNoticeMessage } from '@/store/modules/notice';
 
 let socketUrl: any = ''; // socket地址
 let websocket: any = null; // websocket 实例
@@ -34,7 +34,9 @@ export const initWebSocket = (url: any) => {
   if (import.meta.env.VITE_APP_WEBSOCKET === 'false') {
     return;
   }
+  closeWebSocket();
   socketUrl = url;
+  socketError = 0;
   // 初始化 websocket
   websocket = new WebSocket(url + '?Authorization=Bearer ' + getToken() + '&clientid=' + import.meta.env.VITE_APP_CLIENT_ID);
   websocketonopen();
@@ -43,6 +45,26 @@ export const initWebSocket = (url: any) => {
   websocketclose();
   sendSocketHeart();
   return websocket;
+};
+
+// 主动关闭并清理 socket 与心跳定时器
+export const closeWebSocket = () => {
+  if (heartTime) {
+    clearInterval(heartTime);
+    heartTime = null;
+  }
+  if (websocket) {
+    try {
+      websocket.onopen = null;
+      websocket.onmessage = null;
+      websocket.onerror = null;
+      websocket.onclose = null;
+      websocket.close();
+    } catch {
+      // ignore close errors
+    }
+    websocket = null;
+  }
 };
 
 // socket 连接成功
@@ -77,17 +99,25 @@ export const resetHeart = () => {
 
 // socket心跳发送
 export const sendSocketHeart = () => {
+  if (heartTime) {
+    clearInterval(heartTime);
+    heartTime = null;
+  }
   heartTime = setInterval(() => {
-    // 如果连接正常则发送心跳
-    if (websocket.readyState == 1) {
-      // if (socketHeart <= 30) {
+    if (!websocket) {
+      clearInterval(heartTime);
+      heartTime = null;
+      return;
+    }
+    // 如果连接正常则发送心跳；连接中 (0) 不触发重连
+    if (websocket.readyState === 1) {
       websocket.send(
         JSON.stringify({
           type: 'ping'
         })
       );
       socketHeart = socketHeart + 1;
-    } else {
+    } else if (websocket.readyState !== 0) {
       // 重连
       reconnect();
     }
@@ -96,44 +126,58 @@ export const sendSocketHeart = () => {
 
 // socket重连
 export const reconnect = () => {
-  if (socketError <= 2) {
-    clearInterval(heartTime);
-    initWebSocket(socketUrl);
+  if (socketError <= 2 && socketUrl) {
     socketError = socketError + 1;
+    const currentError = socketError;
+    closeWebSocket();
+    socketError = currentError;
+    websocket = new WebSocket(socketUrl + '?Authorization=Bearer ' + getToken() + '&clientid=' + import.meta.env.VITE_APP_CLIENT_ID);
+    websocketonopen();
+    websocketonmessage();
+    websocketonerror();
+    websocketclose();
+    sendSocketHeart();
     // eslint-disable-next-line prettier/prettier
     console.log('socket重连', socketError);
   } else {
     // eslint-disable-next-line prettier/prettier
     console.log('重试次数已用完');
-    clearInterval(heartTime);
+    if (heartTime) {
+      clearInterval(heartTime);
+      heartTime = null;
+    }
   }
 };
 
 // socket 发送数据
 export const sendMsg = (data: any) => {
-  websocket.send(data);
+  if (websocket && websocket.readyState === 1) {
+    websocket.send(data);
+  }
 };
 
 // socket 接收数据
 export const websocketonmessage = () => {
   websocket.onmessage = function (e: any) {
-    if (e.data.indexOf('heartbeat') > 0) {
+    const raw = typeof e.data === 'string' ? e.data : String(e.data ?? '');
+    if (raw.indexOf('heartbeat') !== -1) {
       resetHeart();
+      return;
     }
-    if (e.data.indexOf('ping') > 0) {
+    if (raw.indexOf('ping') !== -1) {
       return;
     }
     useNoticeStore().addNotice({
-      message: e.data,
+      message: raw,
       read: false,
       time: new Date().toLocaleString()
     });
     ElNotification({
       title: '消息',
-      message: e.data,
+      message: formatNoticeMessage(raw),
       type: 'success',
       duration: 3000
     });
-    return e.data;
+    return raw;
   };
 };

@@ -6,7 +6,7 @@
         <el-card shadow="hover">
           <el-form ref="queryFormRef" :model="queryParams" :inline="true">
             <el-form-item label="设备编号" prop="facilityNumber">
-              <el-input v-model="queryParams.facilityCode" placeholder="请输入设备编号" clearable @keyup.enter="handleQuery" />
+              <el-input v-model="queryParams.facilityNumber" placeholder="请输入设备编号" clearable @keyup.enter="handleQuery" />
             </el-form-item>
             <el-form-item label="设备名称" prop="facilityName">
               <el-input v-model="queryParams.facilityName" placeholder="请输入设备名称" clearable @keyup.enter="handleQuery" />

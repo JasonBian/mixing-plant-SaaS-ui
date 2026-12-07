@@ -80,9 +80,9 @@ $base-menu-color-active: var(--menuActiveText);
 $base-menu-background: var(--menuBg);
 $base-logo-title-color: #ffffff;
 
-$base-menu-light-color: rgba(0, 0, 0, 0.7);
-$base-menu-light-background: #ffffff;
-$base-logo-light-title-color: #001529;
+$base-menu-light-color: var(--station-text-secondary);
+$base-menu-light-background: var(--station-chrome);
+$base-logo-light-title-color: var(--station-text);
 
 $base-sub-menu-background: var(--subMenuBg);
 $base-sub-menu-hover: var(--subMenuHover);

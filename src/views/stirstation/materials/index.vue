@@ -10,12 +10,12 @@
                 @keyup.enter="handleQuery" />
             </el-form-item>
             <el-form-item label="材料类型" prop="materialsType">
-              <el-input v-model="queryParams.materialsType" placeholder="请输入材料名称" clearable
+              <el-input v-model="queryParams.materialsType" placeholder="请输入材料类型" clearable
                 @keyup.enter="handleQuery" />
             </el-form-item>
 
             <el-form-item label="规格型号" prop="specificationType">
-              <el-input v-model="queryParams.specificationType" placeholder="请输入用途" clearable
+              <el-input v-model="queryParams.specificationType" placeholder="请输入规格型号" clearable
                 @keyup.enter="handleQuery" />
             </el-form-item>
             <el-form-item>
@@ -109,7 +109,6 @@
 import { listMaterials, getMaterials, delMaterials, addMaterials, updateMaterials } from '@/api/stirstation/materials';
 import { MaterialsVO, MaterialsQuery, MaterialsForm } from '@/api/stirstation/materials/types';
 import { getDicts } from '@/api/system/dict/data';
-import { log } from 'console';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 let specificationTypeOptions = ref<any>([])
@@ -260,9 +259,7 @@ const handleExport = () => {
 onMounted(() => {
   getList();
   getDicts("specification_type").then((res) => {
-    specificationTypeOptions = res.data
-    console.log(specificationTypeOptions);
-
-  })
+    specificationTypeOptions.value = res.data || [];
+  });
 });
 </script>

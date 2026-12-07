@@ -1,8 +1,8 @@
 <template>
   <el-dropdown trigger="click" @command="handleLanguageChange">
-    <div class="lang-select--style">
+    <button type="button" class="nav-icon-button" aria-label="切换语言">
       <svg-icon icon-class="language" />
-    </div>
+    </button>
     <template #dropdown>
       <el-dropdown-menu>
         <el-dropdown-item :disabled="appStore.language === 'zh_CN'" command="zh_CN"> 中文 </el-dropdown-item>
@@ -30,10 +30,3 @@ const handleLanguageChange = (lang: any) => {
   ElMessage.success(message[lang] || '切换语言成功！');
 };
 </script>
-
-<style lang="scss" scoped>
-.lang-select--style {
-  font-size: 18px;
-  line-height: 50px;
-}
-</style>

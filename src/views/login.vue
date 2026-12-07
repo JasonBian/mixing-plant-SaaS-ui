@@ -1,68 +1,48 @@
 <template>
-  <div class="login">
-    <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="login-form">
-      <h3 class="title">RuoYi-Vue-Plus多租户管理系统</h3>
-      <el-form-item v-if="tenantEnabled" prop="tenantId">
-        <el-select v-model="loginForm.tenantId" filterable placeholder="请选择/输入公司名称" style="width: 100%">
-          <el-option v-for="item in tenantList" :key="item.tenantId" :label="item.companyName" :value="item.tenantId"></el-option>
-          <template #prefix><svg-icon icon-class="company" class="el-input__icon input-icon" /></template>
-        </el-select>
-      </el-form-item>
-      <el-form-item prop="username">
-        <el-input v-model="loginForm.username" type="text" size="large" auto-complete="off" placeholder="账号">
-          <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
-        </el-input>
-      </el-form-item>
-      <el-form-item prop="password">
-        <el-input v-model="loginForm.password" type="password" size="large" auto-complete="off" placeholder="密码" @keyup.enter="handleLogin">
-          <template #prefix><svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
-        </el-input>
-      </el-form-item>
-      <el-form-item v-if="captchaEnabled" prop="code">
-        <el-input v-model="loginForm.code" size="large" auto-complete="off" placeholder="验证码" style="width: 63%" @keyup.enter="handleLogin">
-          <template #prefix><svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
-        </el-input>
-        <div class="login-code">
-          <img :src="codeUrl" class="login-code-img" @click="getCode" />
-        </div>
-      </el-form-item>
-      <el-checkbox v-model="loginForm.rememberMe" style="margin: 0 0 25px 0">记住密码</el-checkbox>
-      <el-form-item style="float: right">
-        <el-button circle title="微信登录" @click="doSocialLogin('wechat')">
-          <svg-icon icon-class="wechat" />
-        </el-button>
-        <el-button circle title="MaxKey登录" @click="doSocialLogin('maxkey')">
-          <svg-icon icon-class="maxkey" />
-        </el-button>
-        <el-button circle title="TopIam登录" @click="doSocialLogin('topiam')">
-          <svg-icon icon-class="topiam" />
-        </el-button>
-        <el-button circle title="Gitee登录" @click="doSocialLogin('gitee')">
-          <svg-icon icon-class="gitee" />
-        </el-button>
-        <el-button circle title="Github登录" @click="doSocialLogin('github')">
-          <svg-icon icon-class="github" />
-        </el-button>
-      </el-form-item>
-      <el-form-item style="width: 100%">
-        <el-button :loading="loading" size="large" type="primary" style="width: 100%" @click.prevent="handleLogin">
-          <span v-if="!loading">登 录</span>
-          <span v-else>登 录 中...</span>
-        </el-button>
-        <div v-if="register" style="float: right">
-          <router-link class="link-type" :to="'/register'">立即注册</router-link>
-        </div>
-      </el-form-item>
-    </el-form>
-    <!--  底部  -->
-    <div class="el-login-footer">
-      <span>Copyright © 2018-2024 疯狂的狮子Li All Rights Reserved.</span>
-    </div>
-  </div>
+  <main class="auth-page login">
+    <StationBrandPanel />
+    <section class="auth-content" aria-labelledby="login-title">
+      <el-form ref="loginRef" :model="loginForm" :rules="loginRules" class="auth-form" label-position="top" @submit.prevent="handleLogin">
+        <h2 id="login-title">登录工作台</h2>
+        <el-form-item v-if="tenantEnabled" prop="tenantId" label="站点">
+          <el-select v-model="loginForm.tenantId" filterable placeholder="请选择站点" size="large">
+            <el-option v-for="item in tenantList" :key="item.tenantId" :label="item.companyName" :value="item.tenantId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item prop="username" label="账号">
+          <el-input v-model="loginForm.username" size="large" autocomplete="username" placeholder="账号" />
+        </el-form-item>
+        <el-form-item prop="password" label="密码">
+          <el-input v-model="loginForm.password" type="password" size="large" autocomplete="current-password" placeholder="密码" show-password />
+        </el-form-item>
+        <el-form-item v-if="captchaEnabled" prop="code" label="验证码">
+          <div class="auth-verification">
+            <el-input v-model="loginForm.code" size="large" autocomplete="off" placeholder="验证码" />
+            <button type="button" class="auth-captcha" aria-label="刷新验证码" @click="getCode">
+              <img v-if="codeUrl" :src="codeUrl" alt="验证码图片" />
+              <span v-else>获取验证码</span>
+            </button>
+          </div>
+        </el-form-item>
+        <el-checkbox v-model="loginForm.rememberMe" class="auth-remember">记住账号</el-checkbox>
+        <el-button :loading="loading" type="primary" native-type="submit" class="auth-submit">{{ loading ? '登录中…' : '登录' }}</el-button>
+        <router-link v-if="register" class="auth-link" to="/register">注册账号</router-link>
+        <details class="auth-other">
+          <summary>其他登录方式</summary>
+          <div class="auth-providers">
+            <el-button v-for="provider in providers" :key="provider.id" circle :title="provider.label" :aria-label="provider.label" @click="doSocialLogin(provider.id)">
+              <svg-icon :icon-class="provider.id" />
+            </el-button>
+          </div>
+        </details>
+      </el-form>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
 import { getCodeImg, getTenantList } from '@/api/login';
+import StationBrandPanel from '@/components/StationBrandPanel.vue';
 import { authBinding } from '@/api/system/social/auth';
 import { useUserStore } from '@/store/modules/user';
 import { LoginData, TenantVO } from '@/api/types';
@@ -71,11 +51,16 @@ import { HttpStatus } from '@/enums/RespEnum';
 
 const userStore = useUserStore();
 const router = useRouter();
+const providers = [
+  { id: 'wechat', label: '微信登录' }, { id: 'maxkey', label: 'MaxKey 登录' },
+  { id: 'topiam', label: 'TopIam 登录' }, { id: 'gitee', label: 'Gitee 登录' },
+  { id: 'github', label: 'GitHub 登录' }
+];
 
 const loginForm = ref<LoginData>({
-  tenantId: '000000',
-  username: 'admin',
-  password: 'admin123',
+  tenantId: '',
+  username: '',
+  password: '',
   rememberMe: false,
   code: '',
   uuid: ''
@@ -91,7 +76,7 @@ const loginRules: ElFormRules = {
 const codeUrl = ref('');
 const loading = ref(false);
 // 验证码开关
-const captchaEnabled = ref(true);
+const captchaEnabled = ref(false);
 // 租户开关
 const tenantEnabled = ref(true);
 
@@ -110,40 +95,30 @@ watch(
   { immediate: true }
 );
 
-const handleLogin = () => {
-  loginRef.value?.validate(async (valid: boolean, fields: any) => {
-    if (valid) {
-      loading.value = true;
-      // 勾选了需要记住密码设置在 localStorage 中设置记住用户名和密码
-      if (loginForm.value.rememberMe) {
-        localStorage.setItem('tenantId', String(loginForm.value.tenantId));
-        localStorage.setItem('username', String(loginForm.value.username));
-        localStorage.setItem('password', String(loginForm.value.password));
-        localStorage.setItem('rememberMe', String(loginForm.value.rememberMe));
-      } else {
-        // 否则移除
-        localStorage.removeItem('tenantId');
-        localStorage.removeItem('username');
-        localStorage.removeItem('password');
-        localStorage.removeItem('rememberMe');
+const handleLogin = async () => {
+  if (loading.value || !loginRef.value) return;
+  const valid = await loginRef.value.validate().catch(() => false);
+  if (!valid) return;
+  loading.value = true;
+  try {
+    const [err] = await to(userStore.login(loginForm.value));
+    if (err) {
+      if (captchaEnabled.value) {
+        await getCode();
       }
-      // 调用action的登录方法
-      const [err] = await to(userStore.login(loginForm.value));
-      if (!err) {
-        const redirectUrl = redirect.value || '/';
-        await router.push(redirectUrl);
-        loading.value = false;
-      } else {
-        loading.value = false;
-        // 重新获取验证码
-        if (captchaEnabled.value) {
-          await getCode();
-        }
-      }
-    } else {
-      console.log('error submit!', fields);
+      return;
     }
-  });
+    if (loginForm.value.rememberMe) {
+      localStorage.setItem('tenantId', String(loginForm.value.tenantId));
+      localStorage.setItem('username', loginForm.value.username);
+      localStorage.setItem('rememberMe', 'true');
+    } else {
+      for (const key of ['tenantId', 'username', 'rememberMe']) localStorage.removeItem(key);
+    }
+    await router.push(redirect.value || '/');
+  } finally {
+    loading.value = false;
+  }
 };
 
 /**
@@ -160,16 +135,11 @@ const getCode = async () => {
 };
 
 const getLoginData = () => {
-  const tenantId = localStorage.getItem('tenantId');
-  const username = localStorage.getItem('username');
-  const password = localStorage.getItem('password');
-  const rememberMe = localStorage.getItem('rememberMe');
-  loginForm.value = {
-    tenantId: tenantId === null ? String(loginForm.value.tenantId) : tenantId,
-    username: username === null ? String(loginForm.value.username) : username,
-    password: password === null ? String(loginForm.value.password) : String(password),
-    rememberMe: rememberMe === null ? false : Boolean(rememberMe)
-  } as LoginData;
+  localStorage.removeItem('password');
+  if (localStorage.getItem('rememberMe') !== 'true') return;
+  loginForm.value.tenantId = localStorage.getItem('tenantId') || loginForm.value.tenantId;
+  loginForm.value.username = localStorage.getItem('username') || '';
+  loginForm.value.rememberMe = true;
 };
 
 /**
@@ -180,19 +150,11 @@ const initTenantList = async () => {
   tenantEnabled.value = data.tenantEnabled === undefined ? true : data.tenantEnabled;
   if (tenantEnabled.value) {
     tenantList.value = data.voList;
-    if (tenantList.value != null && tenantList.value.length !== 0) {
+    if (tenantList.value.length && !tenantList.value.some(item => item.tenantId === loginForm.value.tenantId)) {
       loginForm.value.tenantId = tenantList.value[0].tenantId;
     }
   }
 };
-
-//检测租户选择框的变化
-watch(
-  () => loginForm.value.tenantId,
-  () => {
-    localStorage.setItem('tenantId', String(loginForm.value.tenantId));
-  }
-);
 
 /**
  * 第三方登录
@@ -210,81 +172,8 @@ const doSocialLogin = (type: string) => {
 };
 
 onMounted(() => {
+  getLoginData();
   getCode();
   initTenantList();
-  getLoginData();
 });
 </script>
-
-<style lang="scss" scoped>
-.login {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  background-image: url('../assets/images/login-background.jpg');
-  background-size: cover;
-}
-
-.title {
-  margin: 0px auto 30px auto;
-  text-align: center;
-  color: #707070;
-}
-
-.login-form {
-  border-radius: 6px;
-  background: #ffffff;
-  width: 400px;
-  padding: 25px 25px 5px 25px;
-
-  .el-input {
-    height: 40px;
-
-    input {
-      height: 40px;
-    }
-  }
-
-  .input-icon {
-    height: 39px;
-    width: 14px;
-    margin-left: 0px;
-  }
-}
-
-.login-tip {
-  font-size: 13px;
-  text-align: center;
-  color: #bfbfbf;
-}
-
-.login-code {
-  width: 33%;
-  height: 40px;
-  float: right;
-
-  img {
-    cursor: pointer;
-    vertical-align: middle;
-  }
-}
-
-.el-login-footer {
-  height: 40px;
-  line-height: 40px;
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  text-align: center;
-  color: #fff;
-  font-family: Arial, serif;
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-.login-code-img {
-  height: 40px;
-  padding-left: 12px;
-}
-</style>

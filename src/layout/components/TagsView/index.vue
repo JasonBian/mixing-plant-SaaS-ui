@@ -8,7 +8,6 @@
         :class="isActive(tag) ? 'active' : ''"
         :to="{ path: tag.path ? tag.path : '', query: tag.query, fullPath: tag.fullPath ? tag.fullPath : '' }"
         class="tags-view-item"
-        :style="activeStyle(tag)"
         @click.middle="!isAffix(tag) ? closeSelectedTag(tag) : ''"
         @contextmenu.prevent="openMenu(tag, $event)"
       >
@@ -32,7 +31,6 @@
 <script setup lang="ts">
 import ScrollPane from './ScrollPane.vue';
 import { getNormalPath } from '@/utils/ruoyi';
-import useSettingsStore from '@/store/modules/settings';
 import usePermissionStore from '@/store/modules/permission';
 import useTagsViewStore from '@/store/modules/tagsView';
 import { RouteRecordRaw, RouteLocationNormalized } from 'vue-router';
@@ -50,7 +48,6 @@ const router = useRouter();
 
 const visitedViews = computed(() => useTagsViewStore().getVisitedViews());
 const routes = computed(() => usePermissionStore().getRoutes());
-const theme = computed(() => useSettingsStore().theme);
 
 watch(route, () => {
   addTags();
@@ -67,13 +64,7 @@ watch(visible, (value) => {
 const isActive = (r: RouteLocationNormalized): boolean => {
   return r.path === route.path;
 };
-const activeStyle = (tag: RouteLocationNormalized) => {
-  if (!isActive(tag)) return {};
-  return {
-    'background-color': theme.value,
-    'border-color': theme.value
-  };
-};
+
 const isAffix = (tag: RouteLocationNormalized) => {
   return tag?.meta && tag?.meta?.affix;
 };
@@ -244,11 +235,8 @@ onMounted(() => {
 .tags-view-container {
   height: 34px;
   width: 100%;
-  background-color: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-light);
-  box-shadow:
-    0 1px 3px 0 rgba(0, 0, 0, 0.12),
-    0 0 3px 0 rgba(0, 0, 0, 0.04);
+  background-color: var(--station-chrome);
+  border-bottom: 1px solid var(--station-border);
   .tags-view-wrapper {
     .tags-view-item {
       display: inline-block;
@@ -256,11 +244,12 @@ onMounted(() => {
       cursor: pointer;
       height: 26px;
       line-height: 23px;
-      background-color: var(--el-bg-color);
-      border: 1px solid var(--el-border-color-light);
-      color: #495060;
-      padding: 0 8px;
-      font-size: 12px;
+      background-color: var(--station-surface);
+      border: 1px solid var(--station-border);
+      border-radius: 7px;
+      color: var(--station-text-secondary);
+      padding: 0 10px;
+      font-size: 0.8125rem;
       margin-left: 5px;
       margin-top: 4px;
       &:hover {
@@ -273,20 +262,13 @@ onMounted(() => {
         margin-right: 15px;
       }
       &.active {
-        background-color: #42b983;
-        color: #fff;
-        border-color: #42b983;
-        &::before {
-          content: '';
-          background: #fff;
-          display: inline-block;
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          position: relative;
-          margin-right: 5px;
-        }
+        background-color: var(--station-accent-soft);
+        color: var(--station-accent);
+        border-color: var(--station-accent-soft);
+        font-weight: 650;
       }
+
+      &:focus-visible { outline-offset: -2px; }
     }
   }
   .contextmenu {

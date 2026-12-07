@@ -24,18 +24,20 @@
         <!-- <header-search id="header-search" class="right-menu-item" /> -->
         <search-menu ref="searchMenuRef" />
         <el-tooltip content="搜索" effect="dark" placement="bottom">
-          <div class="right-menu-item hover-effect" @click="openSearchMenu">
+          <button type="button" class="right-menu-item hover-effect nav-icon-button" aria-label="搜索菜单" @click="openSearchMenu">
             <svg-icon class-name="search-icon" icon-class="search" />
-          </div>
+          </button>
         </el-tooltip>
         <!-- 消息 -->
         <el-tooltip :content="$t('navbar.message')" effect="dark" placement="bottom">
           <div>
             <el-popover placement="bottom" trigger="click" transition="el-zoom-in-top" :width="300" :persistent="false">
               <template #reference>
-                <el-badge :value="newNotice > 0 ? newNotice : ''" :max="99">
-                  <svg-icon icon-class="message" />
-                </el-badge>
+                <button type="button" class="nav-icon-button" aria-label="通知公告">
+                  <el-badge :value="newNotice > 0 ? newNotice : ''" :max="99">
+                    <svg-icon icon-class="message" />
+                  </el-badge>
+                </button>
               </template>
               <template #default>
                 <notice></notice>
@@ -43,14 +45,6 @@
             </el-popover>
           </div>
         </el-tooltip>
-        <el-tooltip content="Github" effect="dark" placement="bottom">
-          <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <el-tooltip :content="$t('navbar.document')" effect="dark" placement="bottom">
-          <ruo-yi-doc id="ruoyi-doc" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
         <el-tooltip :content="$t('navbar.full')" effect="dark" placement="bottom">
           <screenfull id="screenfull" class="right-menu-item hover-effect" />
         </el-tooltip>
@@ -65,10 +59,10 @@
       </template>
       <div class="avatar-container">
         <el-dropdown class="right-menu-item hover-effect" trigger="click" @command="handleCommand">
-          <div class="avatar-wrapper">
-            <img :src="userStore.avatar" class="user-avatar" />
-            <el-icon><caret-bottom /></el-icon>
-          </div>
+          <button type="button" class="avatar-wrapper" aria-label="账号菜单">
+            <img :src="userStore.avatar" class="user-avatar" alt="" />
+            <el-icon aria-hidden="true"><caret-bottom /></el-icon>
+          </button>
           <template #dropdown>
             <el-dropdown-menu>
               <router-link v-if="!dynamic" to="/user/profile">
@@ -211,8 +205,8 @@ watch(
   height: 50px;
   overflow: hidden;
   position: relative;
-  //background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+  background: var(--station-chrome);
+  border-bottom: 1px solid var(--station-border);
 
   .hamburger-container {
     line-height: 46px;
@@ -223,7 +217,7 @@ watch(
     -webkit-tap-highlight-color: transparent;
 
     &:hover {
-      background: rgba(0, 0, 0, 0.025);
+      background: var(--station-quiet);
     }
   }
 
@@ -256,40 +250,45 @@ watch(
       padding: 0 8px;
       height: 100%;
       font-size: 18px;
-      color: #5a5e66;
+      color: var(--station-text-secondary);
       vertical-align: text-bottom;
+      border: 0;
+      background: transparent;
 
       &.hover-effect {
         cursor: pointer;
         transition: background 0.3s;
 
         &:hover {
-          background: rgba(0, 0, 0, 0.025);
+          background: var(--station-quiet);
         }
       }
     }
 
     .avatar-container {
-      margin-right: 40px;
+      margin-inline: 8px 14px;
 
       .avatar-wrapper {
-        margin-top: 5px;
-        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        min-width: 48px;
+        padding: 3px 7px;
+        cursor: pointer;
+        color: var(--station-text-secondary);
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+
+        &:hover { background: var(--station-quiet); }
 
         .user-avatar {
-          cursor: pointer;
-          width: 40px;
-          height: 40px;
-          border-radius: 10px;
-          margin-top: 10px;
-        }
-
-        i {
-          cursor: pointer;
-          position: absolute;
-          right: -20px;
-          top: 25px;
-          font-size: 12px;
+          display: block;
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
         }
       }
     }

@@ -22,7 +22,11 @@ export const useSettingsStore = defineStore('setting', () => {
   const sidebarLogo = ref<boolean>(storageSetting.value.sidebarLogo);
   const dynamicTitle = ref<boolean>(storageSetting.value.dynamicTitle);
   const animationEnable = ref<boolean>(defaultSettings.animationEnable);
-  const dark = ref<boolean>(defaultSettings.dark);
+  const dark = useDark({
+    storageKey: 'useDarkKey',
+    valueDark: 'dark',
+    valueLight: 'light'
+  });
 
   const setTitle = (value: string) => {
     title.value = value;

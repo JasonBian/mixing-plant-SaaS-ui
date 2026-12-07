@@ -1,4 +1,8 @@
 import { defineStore } from 'pinia';
+import settings from '@/settings';
+
+export const formatNoticeMessage = (message: unknown) =>
+  String(message ?? '').replace(/RuoYi[-_\s]+Vue[-_\s]+Plus/gi, () => settings.title);
 
 interface NoticeItem {
   title?: string;

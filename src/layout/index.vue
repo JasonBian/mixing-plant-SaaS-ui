@@ -1,7 +1,7 @@
 <template>
   <div :class="classObj" class="app-wrapper" :style="{ '--current-color': theme }">
     <div v-if="device === 'mobile' && sidebar.opened" class="drawer-bg" @click="handleClickOutside" />
-    <side-bar v-if="!sidebar.hide" class="sidebar-container" />
+    <side-bar v-if="!sidebar.hide" id="app-navigation" class="sidebar-container" :inert="device === 'mobile' && !sidebar.opened" />
     <div :class="{ hasTagsView: needTagsView, sidebarHide: sidebar.hide }" class="main-container">
       <!-- <el-scrollbar>
         <div :class="{ 'fixed-header': fixedHeader }">
@@ -26,7 +26,7 @@ import SideBar from './components/Sidebar/index.vue';
 import { AppMain, Navbar, Settings, TagsView } from './components';
 import useAppStore from '@/store/modules/app';
 import useSettingsStore from '@/store/modules/settings';
-import { initWebSocket } from '@/utils/websocket';
+import { initWebSocket, closeWebSocket } from '@/utils/websocket';
 
 const settingsStore = useSettingsStore();
 const theme = computed(() => settingsStore.theme);
@@ -42,19 +42,18 @@ const classObj = computed(() => ({
   mobile: device.value === 'mobile'
 }));
 
+const route = useRoute();
 const { width } = useWindowSize();
-const WIDTH = 992; // refer to Bootstrap's responsive design
-
-watchEffect(() => {
-  if (device.value === 'mobile') {
-    useAppStore().closeSideBar({ withoutAnimation: false });
-  }
-  if (width.value - 1 < WIDTH) {
-    useAppStore().toggleDevice('mobile');
+watch(width, (value, previous) => {
+  const compact = value < 992;
+  useAppStore().toggleDevice(compact ? 'mobile' : 'desktop');
+  if (compact && (previous == null || previous >= 992)) {
     useAppStore().closeSideBar({ withoutAnimation: true });
-  } else {
-    useAppStore().toggleDevice('desktop');
   }
+}, { immediate: true });
+
+watch(() => route.path, () => {
+  if (device.value === 'mobile') useAppStore().closeSideBar({ withoutAnimation: false });
 });
 
 const navbarRef = ref<InstanceType<typeof Navbar>>();
@@ -69,6 +68,10 @@ onMounted(() => {
 onMounted(() => {
   let protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
   initWebSocket(protocol + window.location.host + import.meta.env.VITE_APP_BASE_API + '/resource/websocket');
+});
+
+onUnmounted(() => {
+  closeWebSocket();
 });
 
 const handleClickOutside = () => {

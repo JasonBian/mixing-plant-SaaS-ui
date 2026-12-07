@@ -7,7 +7,7 @@ export interface FacilityVO {
   /**
    * 设备编号
    */
-  facilityCode: string;
+  facilityNumber: string;
 
   /**
    * 设备名称
@@ -35,7 +35,7 @@ export interface FacilityForm extends BaseEntity {
   /**
    * 设备编号
    */
-  facilityCode?: string;
+  facilityNumber?: string;
 
   /**
    * 设备名称
@@ -59,7 +59,7 @@ export interface FacilityQuery extends PageQuery {
   /**
    * 设备编号
    */
-  facilityCode?: string;
+  facilityNumber?: string;
 
   /**
    * 设备名称

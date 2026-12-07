@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { ProductionTaskVO, ProductionTaskForm, ProductionTaskQuery } from '@/api/productionTask/productionTask/types';
+import { ProductionTaskVO, ProductionTaskForm, ProductionTaskQuery } from './types';
 
 /**
  * 查询生产任务列表

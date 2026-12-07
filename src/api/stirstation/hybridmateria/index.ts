@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { HybridmateriaVO, HybridmateriaForm, HybridmateriaQuery } from '@/api/hybridmateria/hybridmateria/types';
+import { HybridmateriaVO, HybridmateriaForm, HybridmateriaQuery } from './types';
 
 /**
  * 查询混合料管理列表

@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { MaterialsVO, MaterialsForm, MaterialsQuery } from '@/api/materials/materials/types';
+import { MaterialsVO, MaterialsForm, MaterialsQuery } from './types';
 
 /**
  * 查询材料管理列表

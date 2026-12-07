@@ -1,6 +1,6 @@
 import request from '@/utils/request';
 import { AxiosPromise } from 'axios';
-import { WarninglevelForm } from '@/api/materials/materials/types';
+import { WarninglevelForm } from './types';
 /**
  * 获取对应预警级别的用户列表
  * @param id

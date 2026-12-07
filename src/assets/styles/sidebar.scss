@@ -72,11 +72,37 @@
       width: 100% !important;
     }
 
-    .el-menu-item,
-    .menu-title {
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      white-space: nowrap !important;
+    .el-menu:not(.el-menu--collapse) {
+      .el-menu-item,
+      .el-sub-menu__title {
+        height: auto;
+        min-height: 44px;
+        padding-block: 10px;
+        line-height: 1.45;
+      }
+
+      .menu-title {
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .svg-icon {
+        flex-shrink: 0;
+      }
+
+      .el-menu-item {
+        padding-inline-end: 12px;
+      }
+
+      .el-sub-menu__title {
+        padding-inline-end: 36px;
+      }
+
+      .nest-menu .el-sub-menu > .el-sub-menu__title,
+      .el-sub-menu .el-menu-item {
+        min-width: 0;
+      }
     }
 
     .el-menu-item .el-menu-tooltip__trigger {
@@ -103,7 +129,6 @@
 
     & .nest-menu .el-sub-menu > .el-sub-menu__title,
     & .el-sub-menu .el-menu-item {
-      min-width: $base-sidebar-width !important;
       &:hover {
         background-color: rgba(0, 0, 0, 0.1) !important;
       }
