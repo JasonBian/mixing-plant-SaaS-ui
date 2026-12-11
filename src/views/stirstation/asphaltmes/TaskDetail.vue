@@ -125,8 +125,21 @@
               <el-radio value="FAIL">不合格</el-radio>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="质检报告附件链接（选填，PDF/图片 URL）">
-            <el-input v-model.trim="form.attachmentUrl" maxlength="500" placeholder="https://..." />
+          <el-form-item label="质检报告附件（选填，支持上传 PDF/图片或粘贴链接）">
+            <div style="display: flex; gap: 8px; width: 100%; align-items: center;">
+              <el-input v-model.trim="form.attachmentUrl" maxlength="500" placeholder="https://... 或点击右侧上传" />
+              <el-upload
+                :action="ossUploadUrl"
+                :headers="ossHeaders"
+                :show-file-list="false"
+                accept=".pdf,.jpg,.jpeg,.png"
+                :before-upload="beforeUploadAttachment"
+                :on-success="onAttachmentUploaded"
+                :on-error="onAttachmentError"
+              >
+                <el-button :loading="uploadingAttachment">上传附件</el-button>
+              </el-upload>
+            </div>
           </el-form-item>
           <el-form-item label="检验依据或不合格处置"><el-input v-model.trim="form.note" type="textarea" maxlength="500" show-word-limit /></el-form-item>
         </template>
@@ -237,6 +250,40 @@ import StationRowActions from './StationRowActions.vue';
 import { Batch, dateTime, mesGet, mesSave, Page, quantity, statusLabel, TaskDetail, Ticket, TicketDetail } from '@/api/stirstation/asphaltmes';
 
 import { printSheet as renderPrintSheet, stationSave } from '@/api/stirstation/asphaltmes/station';
+import { globalHeaders } from '@/utils/request';
+
+const ossUploadUrl = (import.meta.env.VITE_APP_BASE_API || '') + '/resource/oss/upload';
+const ossHeaders = computed(() => globalHeaders());
+const uploadingAttachment = ref(false);
+
+function beforeUploadAttachment(file: File) {
+  const ext = file.name.split('.').pop()?.toLowerCase() || '';
+  if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext)) {
+    ElMessage.error('仅支持上传 PDF、JPG、PNG 格式的质检报告');
+    return false;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.error('附件大小不能超过 10 MB');
+    return false;
+  }
+  uploadingAttachment.value = true;
+  return true;
+}
+
+function onAttachmentUploaded(res: { code?: number; data?: { url?: string }; msg?: string }) {
+  uploadingAttachment.value = false;
+  if (res?.code === 200 && res.data?.url) {
+    form.value.attachmentUrl = res.data.url;
+    ElMessage.success('附件已上传');
+  } else {
+    ElMessage.error(res?.msg || '附件上传失败，请检查 OSS 配置');
+  }
+}
+
+function onAttachmentError() {
+  uploadingAttachment.value = false;
+  ElMessage.error('附件上传失败，请确认已配置 OSS 存储');
+}
 
 const { width } = useWindowSize();
 const compact = computed(() => width.value <= 650);
